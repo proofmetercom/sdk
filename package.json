@@ -35,7 +35,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/benchdai/proofmeter-sdk"
+    "url": "https://github.com/proofmetercom/sdk"
   },
   "homepage": "https://proofmeter.com",
   "devDependencies": {
