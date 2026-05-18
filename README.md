@@ -1,46 +1,73 @@
-# @proofmeter/sdk
+# proofmeter
 
-Signed usage receipts for AI systems. Patent Pending.
+Signed usage receipts for AI systems. Zero dependencies.
 
-ProofMeter signs what an AI system used (tokens, API calls, compute), then lets authorized parties apply the correct cost view — public estimates, private contract rates, usage-only mode, or future invoice reconciliation.
+[![npm](https://img.shields.io/npm/v/proofmeter)](https://www.npmjs.com/package/proofmeter)
 
 ## Install
 
 ```bash
-npm install @proofmeter/sdk
+npm install proofmeter
 ```
 
-## Quick start
+## Quick Start
 
-```ts
-import { ProofMeter } from '@proofmeter/sdk';
+```typescript
+import { ProofMeter } from 'proofmeter';
 
 const meter = new ProofMeter({
-  apiKey: process.env.VS_API_KEY!,
-  namespaceId: process.env.VS_NAMESPACE!,
+  apiKey: 'pm_live_...',
+  namespaceId: 'ns_...',
 });
 
-// Record a usage event — get a signed receipt
+// Record a spend event → get a signed receipt
 const receipt = await meter.spend({
-  provider: 'openai',
-  model: 'gpt-4o',
-  inputTokens: 1200,
-  outputTokens: 300,
+  actor_id: 'my-agent',
+  provider_id: 'anthropic',
+  usage_unit: 'tokens',
+  usage_quantity: 2500,
+  cost_cents: 8,
 });
 
-console.log(receipt.receipt_id);    // rcpt_7f3a...
-console.log(receipt.proven_usage);  // { provider, model, units, ... }
-console.log(receipt.event_hash);    // sha256:...
+console.log(receipt.receipt_id);   // "rct_7f3a..."
+console.log(receipt.signature);    // Ed25519 signature
+console.log(receipt.receipt_hash); // SHA-256 hash
+```
 
-// Verify a receipt
-const result = await meter.verify({ receiptId: receipt.receipt_id });
-console.log(result.valid);          // true
+## API
+
+### `new ProofMeter(options)`
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `apiKey` | string | Your API key |
+| `namespaceId` | string | Default namespace ID |
+| `baseUrl` | string | API URL (default: `https://api.proofmeter.com`) |
+
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `meter.spend(params)` | Record a billable event, get a signed receipt |
+| `meter.authorize(params)` | Create a budget capability for an agent |
+| `meter.budget(capabilityId)` | Check remaining budget |
+| `meter.settle(params)` | Batch receipts into a Merkle-rooted settlement |
+| `meter.verify(receiptId)` | Cryptographically verify a receipt (public, no auth) |
+| `meter.receipts(params?)` | List/filter receipts |
+| `meter.revoke(capabilityId)` | Revoke a capability and children |
+| `meter.dispute(receiptId, reason)` | Contest a receipt |
+
+## Verify any receipt (no auth required)
+
+```typescript
+const result = await meter.verify('rct_7f3a...');
+// { verified: true, checks: { hash_integrity: true, signature_valid: true, ... } }
 ```
 
 ## What a receipt proves
 
 - Resource usage was recorded in a structured event
-- The receipt payload matches its hash and signature
+- The receipt payload matches its hash and Ed25519 signature
 - The receipt chain and sequence are intact
 - The declared price book hash matches the valuation
 
@@ -50,48 +77,12 @@ console.log(result.valid);          // true
 - The customer's private contract rates (unless an authorized price book is applied)
 - Actual billed cost (until reconciliation is connected)
 
-## API
-
-### `new ProofMeter(options)`
-
-| Option | Type | Required | Description |
-|--------|------|----------|-------------|
-| `apiKey` | `string` | Yes | VerifiedState API key |
-| `namespaceId` | `string` | Yes | Namespace to scope receipts |
-| `baseUrl` | `string` | No | API base URL (default: `https://api.verifiedstate.com/v1`) |
-
-### `meter.spend(options)`
-
-Record a usage event. Returns a signed `SpendReceipt`.
-
-| Option | Type | Required | Description |
-|--------|------|----------|-------------|
-| `provider` | `string` | Yes | Provider ID (e.g., `openai`, `anthropic`) |
-| `model` | `string` | Yes | Model name |
-| `inputTokens` | `number` | No | Input token count |
-| `outputTokens` | `number` | No | Output token count |
-| `units` | `UsageUnit[]` | No | Custom usage units (images, compute, etc.) |
-| `endpointClass` | `string` | No | Endpoint type (default: `chat`) |
-| `taskId` | `string` | No | Task/run ID for grouping |
-| `capabilityId` | `string` | No | Budget capability to debit |
-| `metadata` | `object` | No | Arbitrary metadata |
-
-### `meter.verify(options)`
-
-Verify a receipt's signature and chain integrity. Returns a `VerifyResult`.
-
-### `meter.receipts(filters?)`
-
-List receipts for the namespace.
-
 ## Links
 
-- [Receipt Specification](https://benchd.ai/methodology/receipt-spec)
-- [Trust Boundaries](https://benchd.ai/methodology/trust-boundaries)
-- [Verify a Receipt](https://benchd.ai/verify)
-- [Python SDK](https://pypi.org/project/benchd-harness/) (`pip install benchd-harness`)
-- [GitHub](https://github.com/benchdai/proofmeter-sdk)
+- [proofmeter.com](https://proofmeter.com) — homepage
+- [Explorer](https://proofmeter.com/explorer) — inspect receipts and settlements
+- [API Docs](https://proofmeter.com/docs/api) — full REST API reference
+- [Python SDK](https://pypi.org/project/proofmeter/) — `pip install proofmeter`
+- [Protocol Spec](https://api.proofmeter.com/v1/spec) — JSON schemas
 
-## License
-
-MIT
+Patent Pending. Apache-2.0.

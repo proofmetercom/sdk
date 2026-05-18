@@ -1,45 +1,34 @@
 {
-  "name": "@proof-meter/sdk",
-  "version": "0.1.2",
-  "description": "Signed usage receipts for AI systems. Record, sign, and verify AI spend events. Patent Pending.",
+  "name": "proofmeter",
+  "version": "0.2.0",
+  "description": "ProofMeter SDK — signed usage receipts for AI systems",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
-    }
-  },
   "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
+    "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format cjs,esm --dts",
-    "typecheck": "tsc --noEmit"
+    "build": "tsc",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
   },
   "keywords": [
+    "ai",
+    "billing",
+    "receipts",
+    "spend",
     "proofmeter",
-    "ai-spend",
-    "usage-receipts",
-    "ai-agent",
-    "spend-attestation",
-    "verifiable",
-    "ed25519",
-    "benchd"
+    "metering",
+    "attestation",
+    "crypto"
   ],
-  "author": "Proof Meter",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/proofmetercom/sdk"
+    "url": "https://github.com/proofmeter/proofmeter"
   },
-  "homepage": "https://proofmeter.com",
-  "devDependencies": {
-    "tsup": "^8.0.0",
-    "typescript": "^5.0.0"
-  }
+  "homepage": "https://proofmeter.com"
 }
